@@ -6,22 +6,22 @@ import dotenv from "dotenv";
 dotenv.config();
 import connectDb from "./config/db.js";
 import mongoose from "mongoose";
+import connectToSocket from "./controllers/socketManager.js";
 import cors from "cors";
 
 const app = express();
-const httpserver = createServer(app);
+const server = createServer(app);
 
-const io = new Server(httpserver);
+const io = connectToSocket(server);
 
 app.set("port", process.env.PORT || 8000);
-
-app.get("/home", (req, res) => {
-  res.json("hello from the server");
-});
+app.use(cors());
+app.use(express.json({ limit: "40kb" }));
+app.use(express.urlencoded({ limit: "40kb", extended: true }));
 
 const start = async () => {
   connectDb();
-  httpserver.listen(app.get("port"), () => {
+  server.listen(app.get("port"), () => {
     console.log(`server is running on http://localhost:${app.get("port")}`);
   });
 };
